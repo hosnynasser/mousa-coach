@@ -1,7 +1,6 @@
-const isAdmin = (request, env) => {
-  const h = request.headers.get('authorization') || '';
-  return !!env.ADMIN_PASSWORD && h === 'Bearer ' + env.ADMIN_PASSWORD;
-};
+import { verifyAdmin } from '../_lib/auth.js';
+
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
@@ -26,13 +25,13 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestGet({ request, env }) {
-  if (!isAdmin(request, env)) return json({ error: 'unauthorized' }, 401);
+  if (!(await verifyAdmin(request, env))) return json({ error: 'unauthorized' }, 401);
   const { results } = await env.DB.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 300').all();
   return json(results || []);
 }
 
 export async function onRequestPatch({ request, env }) {
-  if (!isAdmin(request, env)) return json({ error: 'unauthorized' }, 401);
+  if (!(await verifyAdmin(request, env))) return json({ error: 'unauthorized' }, 401);
   const { id, status } = await request.json();
   if (!id || !['new', 'done', 'cancelled'].includes(status)) return json({ error: 'bad request' }, 400);
   await env.DB.prepare('UPDATE bookings SET status = ? WHERE id = ?').bind(status, id).run();
