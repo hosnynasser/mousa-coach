@@ -140,6 +140,15 @@ function init() {
       fab.classList.toggle('hide', seen.size > 0);
     }, { rootMargin: '0px 0px -40px 0px', threshold: 0 });
     zones.forEach(z => io.observe(z));
+    // the hero has its own WhatsApp button, so the floating one only appears
+    // once he has scrolled past it
+    const heroEdge = () => {
+      const limit = window.innerHeight * 0.55;
+      fab.classList.toggle('top-hide', window.scrollY < limit);
+    };
+    addEventListener('scroll', heroEdge, { passive: true });
+    addEventListener('resize', heroEdge);
+    heroEdge();
   }
 
   // bottom tab bar (phone): jump to a section and keep the active tab in sync
