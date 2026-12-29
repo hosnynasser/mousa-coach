@@ -183,6 +183,8 @@ footer{background:#050C13;border-top:1px solid rgba(201,167,92,.16);padding:36px
 .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:13.5px}
 .foot .brand img{height:44px}
 .foot a:hover{color:var(--gold-2)}
+.admin-link{color:inherit;opacity:.55;text-decoration:none;font-size:12.5px;transition:.2s}
+.admin-link:hover{opacity:1;color:var(--gold-2)}
 
 /* toast */
 .toast{position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:90vw;z-index:99;

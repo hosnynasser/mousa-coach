@@ -1,13 +1,12 @@
+import { verifyAdmin } from '../_lib/auth.js';
+
 const DEFAULT_CONTENT = {
   settings: { whatsapp: '201090985062', phoneDisplay: '+20 109 098 5062', instagram: 'mousa_hegaze' },
   gallery: [],
   testimonials: []
 };
 
-const isAdmin = (request, env) => {
-  const h = request.headers.get('authorization') || '';
-  return !!env.ADMIN_PASSWORD && h === 'Bearer ' + env.ADMIN_PASSWORD;
-};
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json; charset=utf-8' } });
 
@@ -21,7 +20,8 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPut({ request, env }) {
-  if (!isAdmin(request, env)) return json({ error: 'unauthorized' }, 401);
+  const admin = await verifyAdmin(request, env);
+  if (!admin) return json({ error: 'unauthorized' }, 401);
   const body = await request.json();
   const clean = {
     settings: {

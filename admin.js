@@ -11,6 +11,7 @@ async function loadAll() {
   content = await r.json();
   fillSettings(); renderVoices(); renderGallery();
   await loadBookings();
+  await loadAdmins();
   $('#loginBox').classList.add('hidden');
   $('#panel').classList.remove('hidden');
 }
@@ -57,7 +58,8 @@ async function save() {
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
 $('#loginBtn').onclick = async () => {
-  token = $('#pw').value.trim();
+  const u = ($('#user').value || '').trim() || 'admin';
+  token = u + ':' + $('#pw').value;
   try { await loadAll(); sessionStorage.setItem('adminToken', token); }
   catch { toast('كلمة السر غلط'); }
 };
@@ -75,6 +77,44 @@ $('#addGal').onclick = () => {
   if (!g.src) return toast('حط لينك الصورة أو الفيديو');
   content.gallery = content.gallery || []; content.gallery.push(g); renderGallery();
   $('#gSrc').value = ''; if ($('#gPoster')) $('#gPoster').value = ''; $('#gAlt').value = '';
+};
+async function loadAdmins() {
+  const r = await fetch('/api/admins', { headers: auth() });
+  if (!r.ok) return;
+  const data = await r.json();
+  const rows = data.admins || [];
+  $('#adminList').innerHTML = rows.map(a => `<div class="item">
+    <div><b dir="ltr">${a.username}</b>${a.username === data.me ? ' <span class="pill">أنت</span>' : ''}
+    <div class="muted" dir="ltr">${(a.updated_at || '').slice(0, 10)}</div></div></div>`).join('');
+  $('#meUser').value = data.me || '';
+  $('#mePass').value = '';
+}
+$('#addAdmin').onclick = async () => {
+  const username = $('#aUser').value.trim(), password = $('#aPass').value;
+  if (username.length < 3) return toast('اسم المستخدم قصير');
+  if (password.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
+  const r = await fetch('/api/admins', { method: 'POST', headers: auth(), body: JSON.stringify({ username, password }) });
+  if (r.ok) { $('#aUser').value = ''; $('#aPass').value = ''; toast('تمت الإضافة'); loadAdmins(); }
+  else toast((await r.json().catch(() => ({}))).error === 'exists' ? 'الاسم مستخدم بالفعل' : 'مش مشكلة');
+};
+$('#saveMe').onclick = async () => {
+  const username = $('#meUser').value.trim(), password = $('#mePass').value;
+  if (!username && !password) return toast('مفيش حاجة تتغير');
+  const body = {};
+  if (username) body.username = username;
+  if (password) body.password = password;
+  const r = await fetch('/api/admins/self', { method: 'PUT', headers: auth(), body: JSON.stringify(body) });
+  if (r.ok) {
+    const d = await r.json();
+    token = d.username + ':' + (password || token.slice(token.indexOf(':') + 1));
+    sessionStorage.setItem('adminToken', token);
+    $('#mePass').value = '';
+    toast('تم حفظ بياناتك');
+    loadAdmins();
+  } else {
+    const e = await r.json().catch(() => ({}));
+    toast(e.error === 'exists' ? 'الاسم مستخدم بالفعل' : e.error === 'password_short' ? 'كلمة السر ٨ حروف على الأقل' : 'مش مشكلة');
+  }
 };
 $('#saveAll').onclick = save;
 $('#logout').onclick = () => { sessionStorage.removeItem('adminToken'); location.reload(); };
