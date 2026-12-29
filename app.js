@@ -38,9 +38,11 @@ function renderContent(c) {
   const gallery = (c && c.gallery) || [];
   const voices = (c && c.testimonials) || [];
 
-  // hide nav links to sections that have no content yet
-  if (!gallery.length && !preview) document.querySelectorAll('a[href="#gallery"]').forEach(a => { a.style.display = 'none'; });
-  if (!voices.length && !preview) document.querySelectorAll('a[href="#voices"]').forEach(a => { a.style.display = 'none'; });
+  // hide nav links to sections that have no content yet (and bring them back if it arrives)
+  const showGal = gallery.length > 0 || preview;
+  const showVoices = voices.length > 0 || preview;
+  document.querySelectorAll('a[href="#gallery"]').forEach(a => { a.style.display = showGal ? '' : 'none'; });
+  document.querySelectorAll('a[href="#voices"]').forEach(a => { a.style.display = showVoices ? '' : 'none'; });
 
   const grid = $('#galleryGrid');
   const galSec = $('#gallery');
@@ -159,7 +161,7 @@ function init() {
     const setActive = id => links.forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     const sync = () => {
       const line = window.innerHeight * 0.35;
-      const live = items.filter(i => !i.el.hidden && i.el.getBoundingClientRect().height > 0);
+      const live = items.filter(i => !i.el.hidden && i.el.getBoundingClientRect().height > 0 && i.a.offsetParent !== null);
       if (!live.length) return;
       let current = live[0];
       live.forEach(i => { if (i.el.getBoundingClientRect().top <= line) current = i; });
