@@ -71,14 +71,17 @@ let loginTouched = false;
   ['pointerdown', 'touchstart', 'focus', 'keydown'].forEach(ev =>
     el.addEventListener(ev, () => { loginTouched = true; }, { passive: true }));
 });
+// keep both fields empty until he touches them himself. A phone password manager
+// can drop a saved password in seconds after the page opens, so this runs until
+// the first real tap or keypress on either field, not just for a second.
 const clearAutofill = () => {
-  if (loginTouched) return;
+  if (loginTouched) return false;
   if ($('#pw').value) $('#pw').value = '';
   if ($('#user').value) $('#user').value = '';
   $('#pw').setAttribute('readonly', '');
+  return true;
 };
-setTimeout(clearAutofill, 350);
-setTimeout(clearAutofill, 1200);
+const autofillGuard = setInterval(() => { if (!clearAutofill()) clearInterval(autofillGuard); }, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(clearAutofill, 300); });
 $('#loginBtn').onclick = async () => {
   const u = ($('#user').value || '').trim() || 'admin';
