@@ -45,7 +45,7 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
     <label for="user">اسم المستخدم</label>
     <input id="user" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="admin">
     <label for="pw">كلمة السر</label>
-    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <input id="pw" type="password" autocomplete="off" placeholder="••••••••" readonly>
     <div style="margin-top:16px"><button type="button" class="btn" id="loginBtn">دخول</button></div>
     <p class="muted" style="margin-top:12px">الصفحة دي للمشرف فقط.</p>
   </div>
@@ -100,14 +100,15 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       <div id="adminList" style="min-height:64px"></div>
       <div class="row" style="margin-top:12px">
         <div><label for="aUser">اسم مستخدم جديد</label><input id="aUser" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-        <div><label for="aPass">كلمة سر (٨ حروف على الأقل)</label><input id="aPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="aPass">كلمة سر (٨ حروف على الأقل)</label><input id="aPass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" readonly></div>
       </div>
       <div style="margin-top:12px"><button type="button" class="btn ghost" id="addAdmin">إضافة مشرف</button></div>
       <hr style="border:0;border-top:1px solid rgba(201,167,92,.24);margin:22px 0">
       <h2 style="font-size:16px">بياناتي</h2>
+      <p class="muted">اسم المستخدم الحالي: <b id="meCurrent" dir="ltr">—</b></p>
       <div class="row">
-        <div><label for="meUser">اسم المستخدم</label><input id="meUser" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
-        <div><label for="mePass">كلمة سر جديدة (سيبها فاضية لو مش عايز تغيرها)</label><input id="mePass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="meUser">اسم مستخدم جديد (لو عايز تغيره)</label><input id="meUser" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div><label for="mePass">كلمة سر جديدة</label><input id="mePass" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" readonly></div>
       </div>
       <div style="margin-top:12px"><button type="button" class="btn" id="saveMe">حفظ بياناتي</button></div>
     </div>
@@ -121,6 +122,6 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=3"></script>
+<script src="admin.js?v=4"></script>
 </body>
 </html>

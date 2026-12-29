@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-let token = sessionStorage.getItem('adminToken') || '';
+let token = '';   // kept in memory only: the panel never signs in by itself
 let content = { settings: {}, gallery: [], testimonials: [] };
 
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
@@ -61,7 +61,7 @@ $('#user').value = localStorage.getItem('adminUser') || '';
 $('#loginBtn').onclick = async () => {
   const u = ($('#user').value || '').trim() || 'admin';
   token = u + ':' + $('#pw').value;
-  try { await loadAll(); sessionStorage.setItem('adminToken', token); localStorage.setItem('adminUser', u); }
+  try { await loadAll(); localStorage.setItem('adminUser', u); }
   catch { toast('كلمة السر غلط'); }
 };
 // Enter never saves anything: it would fire with half-typed credentials.
@@ -76,7 +76,7 @@ document.addEventListener('keydown', e => {
   if (t && t.id === 'pw' && ($('#user').value || '').trim() && $('#pw').value) $('#loginBtn').click();
 }, true);
 // a stray tap right after typing (keyboard dismissal, layout shift) must not save
-const stillTyping = () => Date.now() - lastKeyAt < 250;
+const stillTyping = () => Date.now() - lastKeyAt < 400;
 $('#addVoice').onclick = () => {
   const v = { name: $('#vName').value.trim(), role_ar: $('#vRole').value.trim(), role_en: $('#vRole').value.trim(), ar: $('#vAr').value.trim(), en: $('#vEn').value.trim() };
   if (!v.ar) return toast('اكتب الرأي');
@@ -99,9 +99,21 @@ async function loadAdmins() {
   $('#adminList').innerHTML = rows.map(a => `<div class="item">
     <div><b dir="ltr">${a.username}</b>${a.username === data.me ? ' <span class="pill">أنت</span>' : ''}
     <div class="muted" dir="ltr">${(a.updated_at || '').slice(0, 10)}</div></div></div>`).join('');
-  $('#meUser').value = data.me || '';
-  $('#mePass').value = '';
+  const cur = $('#meCurrent');
+  if (cur) cur.textContent = data.me || '';
+  if (document.activeElement !== $('#meUser') && !$('#meUser').dataset.dirty) $('#meUser').value = '';
+  $('#meUser').placeholder = data.me || '';
 }
+$('#meUser').addEventListener('input', () => { $('#meUser').dataset.dirty = '1'; });
+$('#aUser').addEventListener('input', () => { $('#aUser').dataset.dirty = '1'; });
+// password fields stay locked until he taps them, so no browser autofill can land in them
+document.querySelectorAll('input[type=password]').forEach(el => {
+  el.setAttribute('readonly', '');
+  const unlock = () => el.removeAttribute('readonly');
+  el.addEventListener('focus', unlock);
+  el.addEventListener('pointerdown', unlock);
+  el.addEventListener('touchstart', unlock, { passive: true });
+});
 $('#addAdmin').onclick = async () => {
   if (stillTyping()) return toast('استنى لحظة تكمل الكتابة، وبعدها اضغط إضافة');
   const username = $('#aUser').value.trim(), password = $('#aPass').value;
@@ -122,7 +134,6 @@ $('#saveMe').onclick = async () => {
   if (r.ok) {
     const d = await r.json();
     token = d.username + ':' + (password || token.slice(token.indexOf(':') + 1));
-    sessionStorage.setItem('adminToken', token);
     $('#mePass').value = '';
     toast('تم حفظ بياناتك');
     loadAdmins();
@@ -132,5 +143,5 @@ $('#saveMe').onclick = async () => {
   }
 };
 $('#saveAll').onclick = save;
-$('#logout').onclick = () => { sessionStorage.removeItem('adminToken'); location.reload(); };
-if (token) loadAll().catch(() => {});
+$('#logout').onclick = () => { token = ''; location.reload(); };
+// nothing runs on load: no auto sign-in, no auto save
