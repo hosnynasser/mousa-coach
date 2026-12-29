@@ -57,7 +57,11 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
-$('#user').value = localStorage.getItem('adminUser') || '';
+// the username field starts empty every time. A remembered name only shows as a
+// grey hint inside the field, so the panel never opens pre-filled.
+const rememberedUser = localStorage.getItem('adminUser') || '';
+$('#user').value = '';
+$('#user').placeholder = rememberedUser || 'admin';
 // a phone keyboard or password manager can drop credentials into these fields the
 // moment the page opens. Until he touches them himself, keep them empty, so the
 // panel can never sign in without him typing.
@@ -70,6 +74,7 @@ let loginTouched = false;
 const clearAutofill = () => {
   if (loginTouched) return;
   if ($('#pw').value) $('#pw').value = '';
+  if ($('#user').value) $('#user').value = '';
   $('#pw').setAttribute('readonly', '');
 };
 setTimeout(clearAutofill, 350);
