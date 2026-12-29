@@ -57,11 +57,11 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
-// the username field starts empty every time. A remembered name only shows as a
-// grey hint inside the field, so the panel never opens pre-filled.
-const rememberedUser = localStorage.getItem('adminUser') || '';
+// the username field starts empty every time, and the hint is always «admin».
+// any username remembered by an older version of the panel is wiped here.
+try { localStorage.removeItem('adminUser'); } catch (e) {}
 $('#user').value = '';
-$('#user').placeholder = rememberedUser || 'admin';
+$('#user').placeholder = 'admin';
 // a phone keyboard or password manager can drop credentials into these fields the
 // moment the page opens. Until he touches them himself, keep them empty, so the
 // panel can never sign in without him typing.
@@ -86,7 +86,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) setT
 $('#loginBtn').onclick = async () => {
   const u = ($('#user').value || '').trim() || 'admin';
   token = u + ':' + $('#pw').value;
-  try { await loadAll(); localStorage.setItem('adminUser', u); }
+  try { await loadAll(); }
   catch { toast('كلمة السر غلط'); }
 };
 // Enter never saves anything: it would fire with half-typed credentials.
