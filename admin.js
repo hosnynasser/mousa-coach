@@ -2,6 +2,16 @@ const $ = s => document.querySelector(s);
 let token = '';   // kept in memory only: the panel never signs in by itself
 let content = { settings: {}, gallery: [], testimonials: [] };
 
+// a confirmation that lands at the field he just used, not at the bottom of the page
+function fieldMsg(el, text, isErr) {
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('err', !!isErr);
+  el.classList.remove('hidden');
+  el.scrollIntoView({ block: 'center' });
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 6000);
+}
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
 const auth = () => ({ 'authorization': 'Bearer ' + token, 'content-type': 'application/json' });
 
@@ -155,18 +165,18 @@ document.querySelectorAll('input[type=password]').forEach(el => {
   el.addEventListener('touchstart', unlock, { passive: true });
 });
 $('#addAdmin').onclick = async () => {
-  if (stillTyping()) return toast('استنى لحظة تكمل الكتابة، وبعدها اضغط إضافة');
+  if (stillTyping()) return fieldMsg($('#admMsg'), 'استنى لحظة تكمل الكتابة، وبعدها اضغط إضافة', true);
   const username = $('#aUser').value.trim(), password = $('#aPass').value;
-  if (username.length < 3) return toast('اسم المستخدم قصير');
-  if (password.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
+  if (username.length < 3) return fieldMsg($('#admMsg'), 'اسم المستخدم قصير', true);
+  if (password.length < 8) return fieldMsg($('#admMsg'), 'كلمة السر ٨ حروف على الأقل', true);
   const r = await fetch('/api/admins', { method: 'POST', headers: auth(), body: JSON.stringify({ username, password }) });
-  if (r.ok) { $('#aUser').value = ''; $('#aPass').value = ''; toast('تمت الإضافة'); loadAdmins(); }
-  else toast((await r.json().catch(() => ({}))).error === 'exists' ? 'الاسم مستخدم بالفعل' : 'مش مشكلة');
+  if (r.ok) { $('#aUser').value = ''; $('#aPass').value = ''; fieldMsg($('#admMsg'), 'تمت إضافة المشرف'); loadAdmins(); }
+  else fieldMsg($('#admMsg'), (await r.json().catch(() => ({}))).error === 'exists' ? 'الاسم مستخدم بالفعل' : 'مش مشكلة', true);
 };
 $('#saveMe').onclick = async () => {
-  if (stillTyping()) return toast('استنى لحظة تكمل الكتابة، وبعدها اضغط حفظ');
+  if (stillTyping()) return fieldMsg($('#meMsg'), 'استنى لحظة تكمل الكتابة، وبعدها اضغط حفظ', true);
   const username = $('#meUser').value.trim(), password = $('#mePass').value;
-  if (!username && !password) return toast('مفيش حاجة تتغير');
+  if (!username && !password) return fieldMsg($('#meMsg'), 'مفيش حاجة تتغير', true);
   const body = {};
   if (username) body.username = username;
   if (password) body.password = password;
@@ -175,11 +185,13 @@ $('#saveMe').onclick = async () => {
     const d = await r.json();
     token = d.username + ':' + (password || token.slice(token.indexOf(':') + 1));
     $('#mePass').value = '';
-    toast('تم حفظ بياناتك');
+    $('#meUser').value = '';
+    $('#meUser').dataset.dirty = '';
+    fieldMsg($('#meMsg'), 'تم حفظ بياناتك');
     loadAdmins();
   } else {
     const e = await r.json().catch(() => ({}));
-    toast(e.error === 'exists' ? 'الاسم مستخدم بالفعل' : e.error === 'password_short' ? 'كلمة السر ٨ حروف على الأقل' : 'مش مشكلة');
+    fieldMsg($('#meMsg'), e.error === 'exists' ? 'الاسم مستخدم بالفعل' : e.error === 'password_short' ? 'كلمة السر ٨ حروف على الأقل' : 'مش مشكلة', true);
   }
 };
 $('#saveAll').onclick = save;
