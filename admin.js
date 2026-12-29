@@ -57,13 +57,26 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
+$('#user').value = localStorage.getItem('adminUser') || '';
 $('#loginBtn').onclick = async () => {
   const u = ($('#user').value || '').trim() || 'admin';
   token = u + ':' + $('#pw').value;
-  try { await loadAll(); sessionStorage.setItem('adminToken', token); }
+  try { await loadAll(); sessionStorage.setItem('adminToken', token); localStorage.setItem('adminUser', u); }
   catch { toast('كلمة السر غلط'); }
 };
-$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
+// Enter never saves anything: it would fire with half-typed credentials.
+// The one exception is a complete login, where Enter is what people expect.
+let lastKeyAt = 0;
+document.addEventListener('keydown', e => {
+  lastKeyAt = Date.now();
+  if (e.key !== 'Enter') return;
+  const t = e.target;
+  if (t && t.tagName === 'TEXTAREA') return;
+  e.preventDefault();
+  if (t && t.id === 'pw' && ($('#user').value || '').trim() && $('#pw').value) $('#loginBtn').click();
+}, true);
+// a stray tap right after typing (keyboard dismissal, layout shift) must not save
+const stillTyping = () => Date.now() - lastKeyAt < 250;
 $('#addVoice').onclick = () => {
   const v = { name: $('#vName').value.trim(), role_ar: $('#vRole').value.trim(), role_en: $('#vRole').value.trim(), ar: $('#vAr').value.trim(), en: $('#vEn').value.trim() };
   if (!v.ar) return toast('اكتب الرأي');
@@ -90,6 +103,7 @@ async function loadAdmins() {
   $('#mePass').value = '';
 }
 $('#addAdmin').onclick = async () => {
+  if (stillTyping()) return toast('استنى لحظة تكمل الكتابة، وبعدها اضغط إضافة');
   const username = $('#aUser').value.trim(), password = $('#aPass').value;
   if (username.length < 3) return toast('اسم المستخدم قصير');
   if (password.length < 8) return toast('كلمة السر ٨ حروف على الأقل');
@@ -98,6 +112,7 @@ $('#addAdmin').onclick = async () => {
   else toast((await r.json().catch(() => ({}))).error === 'exists' ? 'الاسم مستخدم بالفعل' : 'مش مشكلة');
 };
 $('#saveMe').onclick = async () => {
+  if (stillTyping()) return toast('استنى لحظة تكمل الكتابة، وبعدها اضغط حفظ');
   const username = $('#meUser').value.trim(), password = $('#mePass').value;
   if (!username && !password) return toast('مفيش حاجة تتغير');
   const body = {};
