@@ -1,24 +1,38 @@
 {
-  "settings": {
-    "whatsapp": "201090985062",
-    "phoneDisplay": "+20 109 098 5062",
-    "instagram": "mousa_hegaze"
+ "settings": {
+  "whatsapp": "201090985062",
+  "phoneDisplay": "+20 109 098 5062",
+  "instagram": "mousa_hegaze"
+ },
+ "gallery": [
+  {
+   "type": "image",
+   "src": "assets/img/team-comp.jpg",
+   "poster": "",
+   "ar": "فريق الجمباز والميداليات",
+   "en": "The gymnastics team and their medals"
   },
-  "gallery": [
-    {
-      "type": "video",
-      "src": "assets/media/session-mats.mp4",
-      "poster": "assets/img/session-mats-poster.jpg",
-      "ar": "حصة جمباز جماعية على الحصير",
-      "en": "Group gymnastics session on the mats"
-    },
-    {
-      "type": "video",
-      "src": "assets/media/team-tumbling.mp4",
-      "poster": "assets/img/team-tumbling-poster.jpg",
-      "ar": "تدريب جمباز: أرضية وأجهزة",
-      "en": "Gymnastics training: tumbling and apparatus drills"
-    }
-  ],
-  "testimonials": []
+  {
+   "type": "image",
+   "src": "assets/img/team-medals.jpg",
+   "poster": "",
+   "ar": "فريق الجمباز بعد التمرين",
+   "en": "The gymnastics team after training"
+  },
+  {
+   "type": "video",
+   "src": "assets/media/session-mats.mp4",
+   "poster": "assets/img/session-mats-poster-b.jpg",
+   "ar": "حصة جمباز جماعية على الحصير",
+   "en": "Group gymnastics session on the mats"
+  },
+  {
+   "type": "video",
+   "src": "assets/media/team-tumbling.mp4",
+   "poster": "assets/img/team-tumbling-poster-b.jpg",
+   "ar": "تدريب جمباز: أرضية وأجهزة",
+   "en": "Gymnastics training: tumbling and apparatus drills"
+  }
+ ],
+ "testimonials": []
 }
