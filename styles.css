@@ -232,7 +232,6 @@ footer{background:#050C13;border-top:1px solid rgba(201,167,92,.16);padding:36px
 @media(max-width:720px){
   .fab{width:64px;height:64px;left:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
   .fab svg{width:31px;height:31px}
-  footer{padding-bottom:104px}
 }
 
 /* latin runs inside arabic lines: keep their own order when they wrap */
