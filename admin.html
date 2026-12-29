@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم — كابتن موسى</title>
+<link rel="icon" href="assets/img/favicon-32.png">
+<style>
+@font-face{font-family:'Cairo';src:url('assets/fonts/Cairo.ttf') format('truetype');font-weight:200 1000}
+:root{--navy:#0A1522;--gold:#C9A75C;--gold2:#E3C87F;--line:rgba(201,167,92,.24);--cream:#F4EFE3;--muted:#9FB0C0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--navy);color:var(--cream);font-family:'Cairo',system-ui,sans-serif;font-size:15.5px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+header{display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:26px}
+header img{height:52px}
+header b{font-size:18px}
+header span{display:block;font-size:12.5px;color:var(--gold)}
+.card{background:linear-gradient(170deg,rgba(22,42,58,.85),rgba(10,20,32,.95));border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:22px}
+h2{margin:0 0 16px;font-size:19px}
+label{display:block;font-size:13px;font-weight:700;color:#C9D5E0;margin:12px 0 6px}
+input,select,textarea,button{font-family:inherit;font-size:15px}
+input,select,textarea{width:100%;background:#0A1522;border:1px solid rgba(201,167,92,.22);color:var(--cream);border-radius:10px;padding:11px 13px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+.btn{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#20180A;border:0;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--cream);border:1px solid var(--line)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:var(--gold);font-size:12.5px;font-weight:700}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--gold2)}
+.muted{color:var(--muted);font-size:13.5px}
+.hidden{display:none!important}
+.item{display:flex;gap:12px;align-items:flex-start;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-bottom:10px}
+.item .x{margin-inline-start:auto;background:none;border:0;color:#E08A8A;cursor:pointer;font-size:18px}
+.toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:90vw;background:#142a1e;border:1px solid rgba(80,200,140,.4);color:#DFF7E9;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="assets/img/logo-crest.png" alt=""><div><b>لوحة تحكم الموقع</b><span>كابتن موسى أبو حجازي</span></div></header>
+
+  <div id="loginBox" class="card" style="max-width:460px;margin:40px auto">
+    <h2>تسجيل الدخول</h2>
+    <label for="pw">كلمة السر</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div style="margin-top:16px"><button class="btn" id="loginBtn">دخول</button></div>
+    <p class="muted" style="margin-top:12px">الصفحة دي للمشرف فقط.</p>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="card">
+      <h2>طلبات الحجز</h2>
+      <p class="muted" id="bookEmpty">مفيش طلبات لسه.</p>
+      <div style="overflow:auto"><table id="bookTable" class="hidden">
+        <thead><tr><th>التاريخ</th><th>الاسم</th><th>الموبايل</th><th>النوع</th><th>الهدف</th><th>الوقت</th><th>ملاحظات</th><th>الحالة</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <h2>بيانات التواصل</h2>
+      <div class="row">
+        <div><label for="cWa">رقم واتساب (دولي بدون +)</label><input id="cWa" dir="ltr"></div>
+        <div><label for="cPhone">الرقم كما يظهر</label><input id="cPhone" dir="ltr"></div>
+      </div>
+      <label for="cIg">إنستجرام (اسم المستخدم)</label><input id="cIg" dir="ltr">
+    </div>
+
+    <div class="card">
+      <h2>آراء المتدربين</h2>
+      <div id="voiceList"></div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="vName">الاسم</label><input id="vName"></div>
+        <div><label for="vRole">الوصف</label><input id="vRole"></div>
+      </div>
+      <label for="vAr">الرأي بالعربي</label><textarea id="vAr" rows="2"></textarea>
+      <label for="vEn">الرأي بالإنجليزي</label><textarea id="vEn" rows="2"></textarea>
+      <div style="margin-top:12px"><button class="btn ghost" id="addVoice">إضافة رأي</button></div>
+    </div>
+
+    <div class="card">
+      <h2>صور التدريبات</h2>
+      <p class="muted">حط لينك الصورة والوصف. القسم بيظهر في الموقع أول ما تضيف صورة.</p>
+      <div id="galList"></div>
+      <div class="row" style="margin-top:12px">
+        <div><label for="gType">النوع</label><select id="gType"><option value="image">صورة</option><option value="video">فيديو</option></select></div>
+        <div><label for="gSrc">لينك الصورة أو الفيديو</label><input id="gSrc" dir="ltr" placeholder="https://..."></div>
+        <div><label for="gPoster">صورة الغلاف (للفيديو)</label><input id="gPoster" dir="ltr" placeholder="https://..."></div>
+        <div><label for="gAlt">وصف قصير</label><input id="gAlt"></div>
+      </div>
+      <div style="margin-top:12px"><button class="btn ghost" id="addGal">إضافة صورة</button></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div><button class="btn" id="saveAll">حفظ كل التعديلات</button></div>
+        <div><button class="btn ghost" id="logout">خروج</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="admin.js"></script>
+</body>
+</html>

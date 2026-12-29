@@ -1,0 +1,81 @@
+const $ = s => document.querySelector(s);
+let token = sessionStorage.getItem('adminToken') || '';
+let content = { settings: {}, gallery: [], testimonials: [] };
+
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
+const auth = () => ({ 'authorization': 'Bearer ' + token, 'content-type': 'application/json' });
+
+async function loadAll() {
+  const r = await fetch('/api/content', { headers: auth() });
+  if (!r.ok) throw new Error('auth');
+  content = await r.json();
+  fillSettings(); renderVoices(); renderGallery();
+  await loadBookings();
+  $('#loginBox').classList.add('hidden');
+  $('#panel').classList.remove('hidden');
+}
+function fillSettings() {
+  const s = content.settings || {};
+  $('#cWa').value = s.whatsapp || '';
+  $('#cPhone').value = s.phoneDisplay || '';
+  $('#cIg').value = s.instagram || '';
+}
+async function loadBookings() {
+  const r = await fetch('/api/booking', { headers: auth() });
+  const rows = await r.json();
+  const tb = $('#bookTable tbody');
+  tb.innerHTML = (rows || []).map(b => `<tr>
+    <td>${(b.created_at || '').slice(0, 16).replace('T', ' ')}</td>
+    <td>${b.name || ''}</td><td dir="ltr">${b.phone || ''}</td>
+    <td>${b.mode || ''}</td><td>${b.goal || ''}</td><td>${b.time || ''}</td><td>${b.notes || ''}</td>
+    <td><select data-id="${b.id}">
+      <option ${b.status === 'new' ? 'selected' : ''}>new</option>
+      <option ${b.status === 'done' ? 'selected' : ''}>done</option>
+      <option ${b.status === 'cancelled' ? 'selected' : ''}>cancelled</option></select></td></tr>`).join('');
+  $('#bookTable').classList.toggle('hidden', !rows || !rows.length);
+  $('#bookEmpty').classList.toggle('hidden', !!(rows && rows.length));
+  tb.querySelectorAll('select').forEach(sel => sel.addEventListener('change', async e => {
+    await fetch('/api/booking', { method: 'PATCH', headers: auth(), body: JSON.stringify({ id: e.target.dataset.id, status: e.target.value }) });
+    toast('تم تحديث الحالة');
+  }));
+}
+function renderVoices() {
+  $('#voiceList').innerHTML = (content.testimonials || []).map((v, i) => `<div class="item">
+    <div><b>${v.name || ''}</b> <span class="pill">${v.role_ar || ''}</span><div class="muted">${v.ar || ''}</div></div>
+    <button class="x" data-i="${i}">×</button></div>`).join('');
+  $('#voiceList').querySelectorAll('.x').forEach(b => b.onclick = () => { content.testimonials.splice(+b.dataset.i, 1); renderVoices(); });
+}
+function renderGallery() {
+  $('#galList').innerHTML = (content.gallery || []).map((g, i) => `<div class="item">
+    <div><span class="pill">${g.ar || ''}</span><div class="muted" dir="ltr">${g.src || ''}</div></div>
+    <button class="x" data-i="${i}">×</button></div>`).join('');
+  $('#galList').querySelectorAll('.x').forEach(b => b.onclick = () => { content.gallery.splice(+b.dataset.i, 1); renderGallery(); });
+}
+async function save() {
+  content.settings = { whatsapp: $('#cWa').value.trim(), phoneDisplay: $('#cPhone').value.trim(), instagram: $('#cIg').value.trim() };
+  const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
+  toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
+}
+$('#loginBtn').onclick = async () => {
+  token = $('#pw').value.trim();
+  try { await loadAll(); sessionStorage.setItem('adminToken', token); }
+  catch { toast('كلمة السر غلط'); }
+};
+$('#pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('#loginBtn').click(); });
+$('#addVoice').onclick = () => {
+  const v = { name: $('#vName').value.trim(), role_ar: $('#vRole').value.trim(), role_en: $('#vRole').value.trim(), ar: $('#vAr').value.trim(), en: $('#vEn').value.trim() };
+  if (!v.ar) return toast('اكتب الرأي');
+  content.testimonials = content.testimonials || []; content.testimonials.push(v); renderVoices();
+  ['#vName', '#vRole', '#vAr', '#vEn'].forEach(s => $(s).value = '');
+};
+$('#addGal').onclick = () => {
+  const type = ($('#gType') && $('#gType').value) || 'image';
+  const g = { type, src: $('#gSrc').value.trim(), poster: ($('#gPoster') ? $('#gPoster').value.trim() : ''),
+    ar: $('#gAlt').value.trim(), en: $('#gAlt').value.trim() };
+  if (!g.src) return toast('حط لينك الصورة أو الفيديو');
+  content.gallery = content.gallery || []; content.gallery.push(g); renderGallery();
+  $('#gSrc').value = ''; if ($('#gPoster')) $('#gPoster').value = ''; $('#gAlt').value = '';
+};
+$('#saveAll').onclick = save;
+$('#logout').onclick = () => { sessionStorage.removeItem('adminToken'); location.reload(); };
+if (token) loadAll().catch(() => {});
