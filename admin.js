@@ -69,11 +69,12 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
-// the username field starts empty every time, and the hint is always «admin».
-// any username remembered by an older version of the panel is wiped here.
-try { localStorage.removeItem('adminUser'); } catch (e) {}
+// the field always opens empty; the grey hint just reminds him of the name that
+// works, so it follows the last successful login on this device (hosny by default).
+let hintUser = 'hosny';
+try { hintUser = localStorage.getItem('adminUser') || 'hosny'; } catch (e) {}
 $('#user').value = '';
-$('#user').placeholder = 'admin';
+$('#user').placeholder = hintUser;
 // a phone keyboard or password manager can drop credentials into these fields the
 // moment the page opens. Until he touches them himself, keep them empty, so the
 // panel can never sign in without him typing.
@@ -96,9 +97,13 @@ const clearAutofill = () => {
 const autofillGuard = setInterval(() => { if (!clearAutofill()) clearInterval(autofillGuard); }, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(clearAutofill, 300); });
 $('#loginBtn').onclick = async () => {
-  const u = ($('#user').value || '').trim() || 'admin';
+  const u = ($('#user').value || '').trim() || hintUser;
   token = u + ':' + $('#pw').value;
-  try { await loadAll(); }
+  try {
+    await loadAll();
+    try { localStorage.setItem('adminUser', u); } catch (e) {}
+    $('#user').placeholder = u;
+  }
   catch { toast('كلمة السر غلط'); }
 };
 // Enter never saves anything: it would fire with half-typed credentials.
