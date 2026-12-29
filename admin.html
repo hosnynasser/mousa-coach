@@ -34,11 +34,19 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
 .item .x{margin-inline-start:auto;background:none;border:0;color:#E08A8A;cursor:pointer;font-size:18px}
 .toast{position:fixed;inset-inline:0;bottom:22px;margin:auto;width:max-content;max-width:90vw;background:#142a1e;border:1px solid rgba(80,200,140,.4);color:#DFF7E9;padding:11px 18px;border-radius:12px;opacity:0;transition:.25s}
 .toast.show{opacity:1}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 0 12px;position:sticky;top:0;z-index:6;background:linear-gradient(180deg,#0A1522 72%,rgba(10,21,34,.86));border-bottom:1px solid var(--line);margin:-6px 0 18px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabbtn{flex:0 0 auto;white-space:nowrap;background:transparent;border:1px solid var(--line);color:#C9D5E0;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:700;cursor:pointer}
+.tabbtn.is-on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#20180A;border-color:transparent}
+header .out{margin-inline-start:auto;background:transparent;border:1px solid var(--line);color:var(--cream);border-radius:999px;padding:8px 18px;font-weight:700;font-size:13.5px;cursor:pointer}
+.savebar{position:fixed;inset-inline:0;bottom:0;z-index:7;display:flex;justify-content:center;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(10,21,34,.99),rgba(10,21,34,.82));border-top:1px solid var(--line)}
+.savebar .btn{width:100%;max-width:460px}
+.wrap{padding-bottom:120px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header><img src="assets/img/logo-crest.png" alt=""><div><b>لوحة تحكم الموقع</b><span>كابتن موسى أبو حجازي</span></div></header>
+  <header><img src="assets/img/logo-crest.png" alt=""><div><b>لوحة تحكم الموقع</b><span>كابتن موسى أبو حجازي</span></div><button type="button" class="out hidden" id="logout">خروج</button></header>
 
   <div id="loginBox" class="card" style="max-width:460px;margin:40px auto">
     <h2>تسجيل الدخول</h2>
@@ -51,7 +59,15 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
   </div>
 
   <div id="panel" class="hidden">
-    <div class="card">
+    <div class="tabs" id="tabs">
+      <button type="button" class="tabbtn is-on" data-tab="bookings">طلبات الحجز</button>
+      <button type="button" class="tabbtn" data-tab="contact">بيانات التواصل</button>
+      <button type="button" class="tabbtn" data-tab="voices">آراء المتدربين</button>
+      <button type="button" class="tabbtn" data-tab="gallery">صور التدريبات</button>
+      <button type="button" class="tabbtn" data-tab="admins">المشرفين</button>
+    </div>
+
+    <div class="card tabsec" data-tab="bookings">
       <h2>طلبات الحجز</h2>
       <p class="muted" id="bookEmpty">مفيش طلبات لسه.</p>
       <div style="overflow:auto"><table id="bookTable" class="hidden">
@@ -60,7 +76,7 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       </table></div>
     </div>
 
-    <div class="card">
+    <div class="card tabsec hidden" data-tab="contact">
       <h2>بيانات التواصل</h2>
       <div class="row">
         <div><label for="cWa">رقم واتساب (دولي بدون +)</label><input id="cWa" dir="ltr"></div>
@@ -69,7 +85,7 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       <label for="cIg">إنستجرام (اسم المستخدم)</label><input id="cIg" dir="ltr">
     </div>
 
-    <div class="card">
+    <div class="card tabsec hidden" data-tab="voices">
       <h2>آراء المتدربين</h2>
       <div id="voiceList"></div>
       <div class="row" style="margin-top:12px">
@@ -81,7 +97,7 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       <div style="margin-top:12px"><button type="button" class="btn ghost" id="addVoice">إضافة رأي</button></div>
     </div>
 
-    <div class="card">
+    <div class="card tabsec hidden" data-tab="gallery">
       <h2>صور التدريبات</h2>
       <p class="muted">حط لينك الصورة والوصف. القسم بيظهر في الموقع أول ما تضيف صورة.</p>
       <div id="galList"></div>
@@ -94,8 +110,8 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       <div style="margin-top:12px"><button type="button" class="btn ghost" id="addGal">إضافة صورة</button></div>
     </div>
 
-    <div class="card">
-      <h2>الإدارة</h2>
+    <div class="card tabsec hidden" data-tab="admins">
+      <h2>المشرفين</h2>
       <p class="muted">الحسابات اللي تقدر تدخل اللوحة.</p>
       <div id="adminList" style="min-height:64px"></div>
       <div class="row" style="margin-top:12px">
@@ -113,15 +129,10 @@ th{color:var(--gold);font-size:12.5px;font-weight:700}
       <div style="margin-top:12px"><button type="button" class="btn" id="saveMe">حفظ بياناتي</button></div>
     </div>
 
-    <div class="card">
-      <div class="row">
-        <div><button type="button" class="btn" id="saveAll">حفظ كل التعديلات</button></div>
-        <div><button type="button" class="btn ghost" id="logout">خروج</button></div>
-      </div>
-    </div>
+    <div class="savebar"><button type="button" class="btn" id="saveAll">حفظ كل التعديلات</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
-<script src="admin.js?v=8"></script>
+<script src="admin.js?v=9"></script>
 </body>
 </html>

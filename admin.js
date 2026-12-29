@@ -5,6 +5,16 @@ let content = { settings: {}, gallery: [], testimonials: [] };
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); };
 const auth = () => ({ 'authorization': 'Bearer ' + token, 'content-type': 'application/json' });
 
+// the panel is split into sections; one is visible at a time
+let currentTab = 'bookings';
+function showTab(name) {
+  currentTab = name || 'bookings';
+  document.querySelectorAll('.tabsec').forEach(sec => sec.classList.toggle('hidden', sec.dataset.tab !== currentTab));
+  document.querySelectorAll('.tabbtn').forEach(b => b.classList.toggle('is-on', b.dataset.tab === currentTab));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabbtn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
 async function loadAll() {
   const r = await fetch('/api/content', { headers: auth() });
   if (!r.ok) throw new Error('auth');
@@ -14,6 +24,8 @@ async function loadAll() {
   await loadAdmins();
   $('#loginBox').classList.add('hidden');
   $('#panel').classList.remove('hidden');
+  $('#logout').classList.remove('hidden');
+  showTab(currentTab);
 }
 function fillSettings() {
   const s = content.settings || {};
