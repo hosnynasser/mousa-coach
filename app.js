@@ -128,5 +128,18 @@ function init() {
       : renderContent(null));
 
   $('#yr').textContent = new Date().getFullYear();
+
+  // keep the floating WhatsApp button off the booking form and the footer
+  // (its own WhatsApp button is right there, and the footer holds the admin link)
+  const fab = $('#waFab');
+  const zones = [$('#book'), document.querySelector('footer')].filter(Boolean);
+  if (fab && zones.length && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target));
+      fab.classList.toggle('hide', seen.size > 0);
+    }, { rootMargin: '0px 0px -40px 0px', threshold: 0 });
+    zones.forEach(z => io.observe(z));
+  }
 }
 document.addEventListener('DOMContentLoaded', init);

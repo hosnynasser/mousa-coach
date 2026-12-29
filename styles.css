@@ -227,6 +227,7 @@ footer{background:#050C13;border-top:1px solid rgba(201,167,92,.16);padding:36px
   background:#1FA855;display:grid;place-items:center;color:#fff;box-shadow:0 14px 32px rgba(0,0,0,.5);
   transition:.2s}
 .fab:hover{transform:translateY(-2px);background:#25c063}
+.fab.hide{opacity:0;transform:translateY(14px);pointer-events:none}
 .fab svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:720px){
   .fab{width:64px;height:64px;left:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
