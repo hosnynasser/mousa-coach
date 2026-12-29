@@ -118,8 +118,14 @@ function init() {
     toast(state.lang === 'ar' ? 'فتح واتساب — ابعت الرسالة وهرد عليك' : 'WhatsApp opened — send it and I will reply');
   });
 
-  fetch('content.json').then(r => r.json()).then(c => { state.content = c; renderContent(c); })
-    .catch(() => renderContent(null));
+  // the live site reads what the admin panel saved (D1); the bundled content.json
+  // is only a local-preview fallback so a published site never shows stale media
+  const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  fetch('/api/content').then(r => r.ok ? r.json() : Promise.reject(new Error('api')))
+    .then(c => { state.content = c; renderContent(c); })
+    .catch(() => isLocal
+      ? fetch('content.json').then(r => r.json()).then(c => { state.content = c; renderContent(c); }).catch(() => renderContent(null))
+      : renderContent(null));
 
   $('#yr').textContent = new Date().getFullYear();
 }
