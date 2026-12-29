@@ -48,7 +48,7 @@ function renderContent(c) {
     grid.innerHTML = gallery.map(g => {
       const alt = state.lang === 'ar' ? (g.ar || '') : (g.en || '');
       if (g.type === 'video') {
-        return `<div class="shot shot-v">
+        return `<div class="shot shot-v"${g.aspect ? ` style="--va:${g.aspect}"` : ''}>
           <video src="${g.src}"${g.poster ? ` poster="${g.poster}"` : ''} controls playsinline preload="none" aria-label="${alt}"></video>
           <span class="vbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>${state.lang === 'ar' ? 'فيديو' : 'Video'}</span></div>`;
       }

@@ -213,7 +213,7 @@ footer{background:#050C13;border-top:1px solid rgba(201,167,92,.16);padding:36px
   .menu-btn{display:block;margin-inline-start:auto}
   .tools .btn{display:none}
   .g3,.steps,.gallery,.frow{grid-template-columns:1fr}
-  .shot-v{aspect-ratio:9/16}
+  .shot-v{aspect-ratio:var(--va,9/16)}
   section{padding:56px 0}
   .brand b{font-size:15px}.brand span{font-size:11px}
 }
