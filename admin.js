@@ -69,12 +69,11 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
-// the field always opens empty; the grey hint always says the account name, hosny.
-// nothing about the username is kept on the device any more.
+// both fields open empty, with no hint text at all, and nothing about the
+// username is kept on the device.
 try { localStorage.removeItem('adminUser'); } catch (e) {}
-const hintUser = 'hosny';
 $('#user').value = '';
-$('#user').placeholder = hintUser;
+$('#user').placeholder = '';
 // a phone keyboard or password manager can drop credentials into these fields the
 // moment the page opens. Until he touches them himself, keep them empty, so the
 // panel can never sign in without him typing.
@@ -97,7 +96,8 @@ const clearAutofill = () => {
 const autofillGuard = setInterval(() => { if (!clearAutofill()) clearInterval(autofillGuard); }, 300);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(clearAutofill, 300); });
 $('#loginBtn').onclick = async () => {
-  const u = ($('#user').value || '').trim() || hintUser;
+  const u = ($('#user').value || '').trim();
+  if (!u) return toast('اكتب اسم المستخدم');
   token = u + ':' + $('#pw').value;
   try {
     await loadAll();
