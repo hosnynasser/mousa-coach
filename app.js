@@ -141,5 +141,36 @@ function init() {
     }, { rootMargin: '0px 0px -40px 0px', threshold: 0 });
     zones.forEach(z => io.observe(z));
   }
+
+  // bottom tab bar (phone): jump to a section and keep the active tab in sync
+  const tabbar = $('#tabbar');
+  if (tabbar) {
+    const links = [...tabbar.querySelectorAll('a[data-tab]')];
+    const items = links.map(a => ({ a, el: document.getElementById(a.dataset.tab) })).filter(i => i.el);
+    const setActive = id => links.forEach(a => a.classList.toggle('on', a.dataset.tab === id));
+    const sync = () => {
+      const line = window.innerHeight * 0.35;
+      let current = items[0];
+      items.forEach(i => { if (i.el.getBoundingClientRect().top <= line) current = i; });
+      if (current) setActive(current.a.dataset.tab);
+    };
+    links.forEach(a => a.addEventListener('click', e => {
+      const el = document.getElementById(a.dataset.tab);
+      if (!el) return;
+      e.preventDefault();
+      setActive(a.dataset.tab);
+      if (el.hidden) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (history.replaceState) history.replaceState(null, '', '#' + a.dataset.tab);
+    }));
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; sync(); });
+    }, { passive: true });
+    addEventListener('resize', sync);
+    sync();
+  }
 }
 document.addEventListener('DOMContentLoaded', init);
