@@ -150,9 +150,11 @@ function init() {
     const setActive = id => links.forEach(a => a.classList.toggle('on', a.dataset.tab === id));
     const sync = () => {
       const line = window.innerHeight * 0.35;
-      let current = items[0];
-      items.forEach(i => { if (i.el.getBoundingClientRect().top <= line) current = i; });
-      if (current) setActive(current.a.dataset.tab);
+      const live = items.filter(i => !i.el.hidden && i.el.getBoundingClientRect().height > 0);
+      if (!live.length) return;
+      let current = live[0];
+      live.forEach(i => { if (i.el.getBoundingClientRect().top <= line) current = i; });
+      setActive(current.a.dataset.tab);
     };
     links.forEach(a => a.addEventListener('click', e => {
       const el = document.getElementById(a.dataset.tab);
@@ -170,7 +172,9 @@ function init() {
       requestAnimationFrame(() => { ticking = false; sync(); });
     }, { passive: true });
     addEventListener('resize', sync);
+    addEventListener('load', sync);
     sync();
+    [400, 1200, 2500].forEach(t => setTimeout(sync, t));
   }
 }
 document.addEventListener('DOMContentLoaded', init);
