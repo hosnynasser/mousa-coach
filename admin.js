@@ -69,10 +69,10 @@ async function save() {
   const r = await fetch('/api/content', { method: 'PUT', headers: auth(), body: JSON.stringify(content) });
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
-// the field always opens empty; the grey hint just reminds him of the name that
-// works, so it follows the last successful login on this device (hosny by default).
-let hintUser = 'hosny';
-try { hintUser = localStorage.getItem('adminUser') || 'hosny'; } catch (e) {}
+// the field always opens empty; the grey hint always says the account name, hosny.
+// nothing about the username is kept on the device any more.
+try { localStorage.removeItem('adminUser'); } catch (e) {}
+const hintUser = 'hosny';
 $('#user').value = '';
 $('#user').placeholder = hintUser;
 // a phone keyboard or password manager can drop credentials into these fields the
@@ -101,8 +101,6 @@ $('#loginBtn').onclick = async () => {
   token = u + ':' + $('#pw').value;
   try {
     await loadAll();
-    try { localStorage.setItem('adminUser', u); } catch (e) {}
-    $('#user').placeholder = u;
   }
   catch { toast('كلمة السر غلط'); }
 };
