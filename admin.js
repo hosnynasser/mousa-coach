@@ -58,6 +58,23 @@ async function save() {
   toast(r.ok ? 'تم الحفظ' : 'مشكلة في الحفظ');
 }
 $('#user').value = localStorage.getItem('adminUser') || '';
+// a phone keyboard or password manager can drop credentials into these fields the
+// moment the page opens. Until he touches them himself, keep them empty, so the
+// panel can never sign in without him typing.
+let loginTouched = false;
+['#user', '#pw'].forEach(sel => {
+  const el = $(sel);
+  ['pointerdown', 'touchstart', 'focus', 'keydown'].forEach(ev =>
+    el.addEventListener(ev, () => { loginTouched = true; }, { passive: true }));
+});
+const clearAutofill = () => {
+  if (loginTouched) return;
+  if ($('#pw').value) $('#pw').value = '';
+  $('#pw').setAttribute('readonly', '');
+};
+setTimeout(clearAutofill, 350);
+setTimeout(clearAutofill, 1200);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(clearAutofill, 300); });
 $('#loginBtn').onclick = async () => {
   const u = ($('#user').value || '').trim() || 'admin';
   token = u + ':' + $('#pw').value;
